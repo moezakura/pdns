@@ -3,6 +3,7 @@
 この構成は PowerDNS Recursor を Docker 上で実行し、
 - `config/powerdns/blocked_domains.txt` のドメインを NXDOMAIN でブロック
 - `config/powerdns/hosts_overrides.txt` の静的エントリで A レコードを上書き（`mox.si` / `*.mox.si` / `mox.run` / `*.mox.run` を 192.168.10.153 に解決）
+- `config/powerdns/recursor.conf` の `forward_zones_recurse` で、`home.arpa` の問い合わせを `192.168.210.1` のDNSへ転送
 を行います。
 
 ## 使い方
@@ -60,6 +61,11 @@ dig @127.0.0.1 doubleclick.net A +short
     - `mox.run=192.168.10.153`
     - `*.mox.run=192.168.10.153`
     を含めています
+
+- ゾーンの転送: `config/powerdns/recursor.conf` の `forward_zones_recurse`
+  - 転送したゾーンの名前は転送先のDNSで管理します。名前が増えても、このリポジトリの変更は不要です
+  - 確認: `dig @127.0.0.1 portal.home.arpa A +short`（`192.168.210.49` が返る）
+  - 転送先に届かないときは、そのゾーンの名前だけが引けなくなります
 
 変更後は以下で再読み込み（再起動）してください。
 
